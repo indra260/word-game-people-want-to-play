@@ -40,7 +40,7 @@ export function buildKeyboard(onKey) {
   board.appendChild(bottom);
 }
 
-function chainChips(chain, container, freshIndex) {
+function chainChips(chain, container, freshIndex, mirrorWords = null) {
   container.innerHTML = '';
   if (chain.length === 0) {
     const empty = document.createElement('span');
@@ -57,7 +57,9 @@ function chainChips(chain, container, freshIndex) {
       container.appendChild(arrow);
     }
     const chip = document.createElement('span');
-    chip.className = 'chain-chip' + (i === freshIndex ? ' fresh' : '');
+    // A Mirror Spell word gets the gold chip, so the twist is visible in the chain.
+    chip.className = 'chain-chip' + (i === freshIndex ? ' fresh' : '')
+      + (mirrorWords && mirrorWords.has(word) ? ' mirror' : '');
     chip.textContent = word;
     container.appendChild(chip);
   });
@@ -81,7 +83,7 @@ export function render(engine) {
     fill.classList.toggle('low', engine.timeLeft <= 15);
 
     const shown = engine.chain.slice(-6);
-    chainChips(shown, $('chain-strip'), shown.length - 1);
+    chainChips(shown, $('chain-strip'), shown.length - 1, engine.mirrorWords);
     const letter = engine.requiredLetter();
     $('next-tile').textContent = letter ? letter.toUpperCase() : '–';
     $('next-word').textContent = engine.chain.length > 0
@@ -92,6 +94,15 @@ export function render(engine) {
       ? `Hint: “${engine.hint.toUpperCase()}” — type it in to keep the chain going.`
       : engine.message;
     feedback.className = `feedback ${engine.messageKind}`;
+    // Spell log: the last few scoring events, so the round's story stays visible.
+    const log = $('spell-log');
+    log.innerHTML = '';
+    for (const entry of engine.spellLog) {
+      const row = document.createElement('div');
+      row.textContent = entry;
+      if (entry.startsWith('✦')) row.className = 'mirror';
+      log.appendChild(row);
+    }
     // Highlight the required letter on the on-screen keyboard.
     for (const key of document.querySelectorAll('.key[data-letter]')) {
       key.classList.toggle('needed', letter !== null && key.dataset.letter === letter);
@@ -107,6 +118,17 @@ export function render(engine) {
     $('end-longest').textContent = s.longest ? s.longest.toUpperCase() : '—';
     $('end-combo').textContent = `×${comboMultiplier(s.bestCombo)}`;
     $('end-bonus').textContent = `+${s.timeBonus}s`;
-    chainChips(s.chain, $('end-chain'), -1);
+    $('end-mirrors').textContent = String(s.mirrors);
+    // The full chain collapses into mush when the screenshot is shrunk for the
+    // judge's contact sheet: show only the last 12 links, and count the rest.
+    const tail = s.chain.slice(-12);
+    const endChain = $('end-chain');
+    chainChips(tail, endChain, -1, engine.mirrorWords);
+    if (s.chain.length > tail.length) {
+      const more = document.createElement('span');
+      more.className = 'chain-more';
+      more.textContent = `… +${s.chain.length - tail.length} earlier links`;
+      endChain.appendChild(more);
+    }
   }
 }

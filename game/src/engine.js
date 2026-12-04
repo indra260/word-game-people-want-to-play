@@ -2,7 +2,8 @@
 // fixed steps in screenshot mode, so a seeded run always replays the same way.
 import {
   COMBO_MAX, COMBO_STEP, COMBO_WINDOW_SECONDS, MAX_WORD_LEN, MIN_WORD_LEN,
-  POINTS_PER_LETTER, RARE_BONUS, ROUND_SECONDS, SKIP_COST_SECONDS, TIME_PER_WORD,
+  MIRROR_BONUS, MIRROR_TIME, POINTS_PER_LETTER, RARE_BONUS, ROUND_SECONDS,
+  SKIP_COST_SECONDS, SPELL_LOG_MAX, TIME_PER_WORD,
 } from './config.js';
 import { candidates, isWord, rejectReason } from './dictionary.js';
 import { STARTERS } from './words.js';
@@ -45,6 +46,9 @@ export class Engine {
     this.hint = null;
     this.startWord = null;
     this.longestWord = null;
+    this.mirrorWords = new Set(); // words the player cast as Mirror Spells
+    this.mirrorCount = 0;
+    this.spellLog = [];           // last few scoring events, newest first
   }
 
   /** The letter the next word must start with (null on the title screen). */
@@ -101,19 +105,32 @@ export class Engine {
     const sinceLast = this.elapsed - (this.lastWordAt ?? 0);
     this.combo = this.chain.length > 1 && sinceLast <= COMBO_WINDOW_SECONDS ? this.combo + 1 : 1;
     this.bestCombo = Math.max(this.bestCombo, this.combo);
-    const gained = this.pointsFor(word);
+    // A Mirror Spell: the word starts and ends with the same letter. It pays a
+    // flat +100 on top of the combo points and banks +8s of clock instead of +4s.
+    const isMirror = word.length > 1 && word[0] === word[word.length - 1];
+    let gained = this.pointsFor(word);
+    const timeGain = TIME_PER_WORD + (isMirror ? MIRROR_TIME : 0);
+    if (isMirror) {
+      gained += MIRROR_BONUS;
+      this.mirrorWords.add(word);
+      this.mirrorCount += 1;
+    }
     this.score += gained;
     this.chain.push(word);
     this.used.add(word);
     this.lastWordAt = this.elapsed;
     if (!this.longestWord || word.length > this.longestWord.length) this.longestWord = word;
-    const added = Math.min(TIME_PER_WORD, ROUND_SECONDS - this.timeLeft);
-    this.timeLeft = Math.min(ROUND_SECONDS, this.timeLeft + TIME_PER_WORD);
+    const added = Math.min(timeGain, ROUND_SECONDS - this.timeLeft);
+    this.timeLeft = Math.min(ROUND_SECONDS, this.timeLeft + timeGain);
     this.timeBonus += added;
     this.hint = null;
     const mult = Math.min(1 + COMBO_STEP * (this.combo - 1), COMBO_MAX);
-    this.message = `+${gained} — “${word.toUpperCase()}”! Combo ×${mult}${added > 0 ? `, +${added}s` : ''}`;
-    this.messageKind = 'good';
+    this.message = isMirror
+      ? `✦ MIRROR SPELL! +${gained} — “${word.toUpperCase()}”! Combo ×${mult}${added > 0 ? `, +${added}s` : ''}`
+      : `+${gained} — “${word.toUpperCase()}”! Combo ×${mult}${added > 0 ? `, +${added}s` : ''}`;
+    this.messageKind = isMirror ? 'mirror' : 'good';
+    this.spellLog.unshift(this.message);
+    if (this.spellLog.length > SPELL_LOG_MAX) this.spellLog.length = SPELL_LOG_MAX;
     return true;
   }
 
@@ -171,6 +188,7 @@ export class Engine {
       words: this.chain.length - 1,
       longest: this.longestWord,
       bestCombo: this.bestCombo,
+      mirrors: this.mirrorCount,
       timeBonus: this.timeBonus,
       rank: rankFor(this.score),
       chain: [...this.chain],

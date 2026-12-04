@@ -10,4 +10,10 @@ export const COMBO_MAX = 4;            // multiplier cap (x4)
 export const POINTS_PER_LETTER = 10;   // base points per letter
 // Rare-letter bonus, per occurrence in the word.
 export const RARE_BONUS = { j: 15, q: 15, x: 15, z: 15, k: 8, v: 5, w: 5, y: 5 };
+// Mirror Spell: a word that starts AND ends with the same letter (LEVEL, RADAR,
+// EAGLE) casts a spell — a flat bonus on top of the combo-multiplied points, and
+// extra clock on top of the usual +4s, so a mirror word banks +8s in total.
+export const MIRROR_BONUS = 100;     // flat points for a mirror word
+export const MIRROR_TIME = 4;        // extra seconds on top of TIME_PER_WORD
+export const SPELL_LOG_MAX = 3;      // recent scoring events shown under the keyboard
 export const SHOT_SEED = 7;            // default seed for ?shot= renders
