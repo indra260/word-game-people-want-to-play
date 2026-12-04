@@ -13,18 +13,22 @@ body {
 
 /* ---------- title ---------- */
 .kicker { letter-spacing: .35em; font-size: 13px; color: #ffd166; margin: 10px 0 2px; font-weight: 700; }
-.logo { font-size: 84px; line-height: .95; margin: 6px 0 4px; font-weight: 900; letter-spacing: .02em; color: #fff; text-shadow: 0 4px 0 #7c3aed, 0 8px 24px rgba(0,0,0,.5); }
+.logo { font-size: 72px; line-height: .95; margin: 4px 0 4px; font-weight: 900; letter-spacing: .02em; color: #fff; text-shadow: 0 4px 0 #7c3aed, 0 8px 24px rgba(0,0,0,.5); }
 .logo span { color: #ffd166; }
 .tagline { font-size: 20px; color: #d9d2ff; margin: 4px 0 18px; }
 .howto {
-  text-align: left; max-width: 640px; margin: 0 auto 20px; padding: 16px 22px;
+  text-align: left; max-width: 640px; margin: 0 auto 16px; padding: 12px 22px;
   background: rgba(255,255,255,.08); border: 2px solid rgba(255,209,102,.55); border-radius: 16px;
 }
-.howto h2 { margin: 0 0 8px; font-size: 22px; color: #ffd166; }
-.howto ol { margin: 0; padding-left: 22px; font-size: 17px; line-height: 1.55; }
+.howto h2 { margin: 0 0 6px; font-size: 22px; color: #ffd166; }
+.howto ol { margin: 0; padding-left: 22px; font-size: 17px; line-height: 1.45; }
 .howto li { margin-bottom: 6px; }
 .howto .demo { display: block; margin-top: 2px; font-size: 15px; color: #bfe3ff; letter-spacing: .04em; }
 .howto .controls { font-size: 14px; color: #cfc6f5; margin: 10px 0 0; }
+.howto li.twist {
+  background: rgba(255,209,102,.12); border: 1px solid rgba(255,209,102,.5);
+  border-radius: 10px; padding: 6px 10px; margin-left: -10px; color: #fff7d6;
+}
 .big-btn {
   font-size: 24px; font-weight: 800; color: #241105; background: linear-gradient(#ffe08a, #ffb703);
   border: none; border-radius: 999px; padding: 14px 38px; cursor: pointer;
@@ -53,6 +57,11 @@ body {
   padding: 6px 12px; font-size: 19px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
 }
 .chain-chip.fresh { background: #065f46; border-color: #34d399; }
+.chain-chip.mirror {
+  background: linear-gradient(#7c2d12, #92400e); border-color: #ffd166; color: #fff7d6;
+  box-shadow: 0 0 0 2px rgba(255,209,102,.35), 0 0 14px rgba(255,209,102,.35);
+}
+.chain-more { color: #b9aef0; font-size: 15px; font-weight: 700; align-self: center; }
 .chain-arrow { color: #ffd166; font-size: 20px; font-weight: 900; }
 .chain-empty { color: #8f83c4; font-size: 15px; }
 
@@ -73,6 +82,7 @@ body {
 #word-input:focus { border-color: #ffd166; }
 .feedback { min-height: 26px; font-size: 18px; font-weight: 700; margin: 2px 0 10px; }
 .feedback.good { color: #4ade80; }
+.feedback.mirror { color: #ffd166; text-shadow: 0 0 12px rgba(255,209,102,.45); }
 .feedback.bad { color: #f87171; }
 .feedback.info { color: #bfe3ff; }
 .action-btn {
@@ -88,12 +98,21 @@ kbd { background: rgba(0,0,0,.4); border: 1px solid rgba(255,255,255,.35); borde
 .keyboard { display: flex; flex-direction: column; gap: 6px; align-items: center; margin-top: 4px; }
 .kb-row { display: flex; gap: 6px; }
 .key {
-  min-width: 46px; height: 48px; font-size: 19px; font-weight: 800; color: #fff;
+  min-width: 48px; height: 56px; font-size: 20px; font-weight: 800; color: #fff;
   background: #3b2a7a; border: 2px solid #6d5bd0; border-bottom-width: 4px; border-radius: 8px; cursor: pointer; text-transform: uppercase;
 }
 .key:hover { background: #4c3a9e; }
 .key.wide { min-width: 76px; font-size: 15px; }
 .key.needed { background: #b45309; border-color: #ffd166; color: #fff7d6; }
+
+/* ---------- spell log (recent scoring events) ---------- */
+.spell-log { max-width: 640px; margin: 12px auto 0; text-align: left; }
+.spell-log:empty { display: none; }
+.spell-log div {
+  font-size: 15px; font-weight: 700; color: #bfe3ff; padding: 3px 10px;
+  border-left: 3px solid #7c3aed; margin-bottom: 3px; background: rgba(255,255,255,.05); border-radius: 0 8px 8px 0;
+}
+.spell-log div.mirror { color: #ffd166; border-left-color: #ffd166; }
 
 /* ---------- how-to popover ---------- */
 .popover { position: relative; max-width: 640px; margin: 14px auto 0; }
